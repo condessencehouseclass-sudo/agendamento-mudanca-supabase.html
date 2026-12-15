@@ -1159,6 +1159,8 @@
     // 5. FILTRAGEM
     // =========================================================================
     function periodRecords() {
+      // Com busca ativa, procura no histórico inteiro (todos os meses)
+      if (state.search.trim()) return state.records;
       return state.view === 'all' ? state.records : state.records.filter(r => monthKey(r.data) === state.view);
     }
 
@@ -1214,10 +1216,15 @@
       const viewingAll = state.view === 'all';
 
       // Cabeçalho do período
-      $('activeMonthTitle').textContent = viewingAll ? 'Todos os Meses (2022–2026)' : monthLabel(state.view);
+      const searching = !!state.search.trim();
+      $('activeMonthTitle').textContent = searching
+        ? 'Busca em todos os meses'
+        : (viewingAll ? 'Todos os Meses (2022–2026)' : monthLabel(state.view));
       $('periodBadgeCount').textContent = `${period.length} ${period.length === 1 ? 'registro' : 'registros'}`;
       const hidden = period.length - list.length;
-      $('periodComparisonText').textContent = hidden > 0
+      $('periodComparisonText').textContent = searching
+        ? `Resultados da busca em todo o histórico (${all.length} registros) — ignora o mês selecionado`
+        : hidden > 0
         ? `Atenção: ${hidden} ${hidden === 1 ? 'registro está oculto' : 'registros estão ocultos'} pelos filtros/busca — clique em "Todos" para ver tudo`
         : viewingAll
         ? `Exibindo o histórico completo: ${all.length} registros`
